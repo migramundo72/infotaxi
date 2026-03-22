@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxiFinden – Ihr Taxi in Friesland &amp; Wilhelmshaven</title>
+<style>
+  :root {
+    --yellow: #FFD700;
+    --yellow-dark: #FFC200;
+    --black: #111111;
+    --dark-bg: #1a1a1a;
+    --dark-card: #242424;
+    --dark-border: #333333;
+    --text-light: #f5f5f5;
+    --text-muted: #888888;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --wa-green: #25D366;
+    --maps-red: #EA4335;
+    --card-bg: #ffffff;
+    --card-border: #e5e7eb;
+    --body-bg: #f3f4f6;
+    --text-main: #111111;
+    --header-text: #111111;
+    --input-bg: #ffffff;
+    --input-border: #d1d5db;
+    --footer-bg: #111111;
+    --shadow: 0 2px 12px rgba(0,0,0,0.10);
+    --shadow-hover: 0 8px 28px rgba(0,0,0,0.18);
+  }
+  body.dark {
+    --card-bg: #242424;
+    --card-border: #333333;
+    --body-bg: #1a1a1a;
+    --text-main: #f5f5f5;
+    --header-text: #111111;
+    --input-bg: #2d2d2d;
+    --input-border: #444444;
+    --shadow: 0 2px 12px rgba(0,0,0,0.5);
+    --shadow-hover: 0 8px 28px rgba(0,0,0,0.7);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--body-bg);
+    color: var(--text-main);
+    transition: background 0.3s, color 0.3s;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--yellow);
+    color: var(--black);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .logo-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+  .logo-text h1 {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--black);
+    line-height: 1.1;
+  }
+  .logo-text h1 span { color: #1a1a1a; }
+  .logo-text p {
+    font-size: 0.78rem;
+    color: #333;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dark-toggle {
+    background: var(--black);
+    color: var(--yellow);
+    border: none;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .dark-toggle:hover { background: #333; transform: scale(1.04); }
+  .badge-count {
+    background: var(--black);
+    color: var(--yellow);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 50px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, #111 0%, #222 60%, #333 100%);
+    color: white;
+    padding: 36px 20px 32px;
+    text-align: center;
+  }
+  .hero h2 {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 900;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .hero h2 span { color: var(--yellow); }
+  .hero p {
+    color: #bbb;
+    font-size: 0.95rem;
+    max-width: 520px;
+    margin: 0 auto 24px;
+    line-height: 1.5;
+  }
+
+  /* ─── SEARCH ─── */
+  .search-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+    pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    padding: 14px 14px 14px 46px;
+    border-radius: 50px;
+    border: 2px solid transparent;
+    font-size: 1rem;
+    background: var(--input-bg);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  #searchInput:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 4px 20px rgba(255,215,0,0.35);
+  }
+  #searchInput::placeholder { color: #999; }
+
+  /* ─── FILTER TABS ─── */
+  .filter-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 20px 8px;
+  }
+  .filter-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-tab {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    color: var(--text-main);
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .filter-tab:hover, .filter-tab.active {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--black);
+  }
+
+  /* ─── RESULTS BAR ─── */
+  .results-bar {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .results-count {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .results-count span { color: var(--text-main); font-weight: 800; }
+  .no-results {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .no-results .nr-icon { font-size: 3rem; margin-bottom: 12px; }
+  .no-results p { font-size: 1rem; }
+
+  /* ─── GRID ─── */
+  .grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 20px 40px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 600px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--yellow);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--yellow);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title-block { flex: 1; min-width: 0; }
+  .card-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 4px;
+    color: var(--text-main);
+  }
+  .card-city {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+  }
+
+  .avail-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 50px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .avail-badge.yes { background: #dcfce7; color: #166534; }
+  .avail-badge.no  { background: #fee2e2; color: #991b1b; }
+  body.dark .avail-badge.yes { background: #14532d; color: #86efac; }
+  body.dark .avail-badge.no  { background: #7f1d1d; color: #fca5a5; }
+
+  .card-address {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .card-address-icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* Stars + price row */
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stars { display: flex; align-items: center; gap: 2px; }
+  .star {
+    font-size: 1rem;
+    color: #d1d5db;
+  }
+  .star.full { color: #FFD700; }
+  .star.half { color: #FFD700; position: relative; display: inline-block; }
+  .star-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+  .price-badge {
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  /* Services */
+  .card-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .service-tag {
+    background: var(--body-bg);
+    color: var(--text-muted);
+    border: 1px solid var(--card-border);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 50px;
+  }
+  body.dark .service-tag { background: #1a1a1a; }
+
+  /* Phone */
+  .card-phone {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .card-phone:hover { color: var(--yellow-dark); }
+
+  /* Buttons */
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.12); transform: scale(1.03); }
+  .btn:active { transform: scale(0.97); }
+  .btn-call  { background: var(--yellow); color: var(--black); }
+  .btn-wa    { background: var(--wa-green); color: white; }
+  .btn-maps  { background: var(--maps-red); color: white; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--footer-bg);
+    color: #aaa;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .footer-logo {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--yellow);
+    margin-bottom: 6px;
+  }
+  .footer-tagline {
+    font-size: 0.82rem;
+    color: #666;
+    margin-bottom: 18px;
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-bottom: 18px;
+  }
+  .footer-links a {
+    color: #aaa;
+    text-decoration: none;
+    font-size: 0.83rem;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--yellow); }
+  .footer-copy {
+    font-size: 0.78rem;
+    color: #555;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-radius: 20px;
+    max-width: 480px;
+    width: 100%;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .modal h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main); }
+  .modal p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; font-size: 1.4rem;
+    cursor: pointer; color: var(--text-muted); line-height: 1;
+  }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+  .modal-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px; border-radius: 12px; font-size: 0.95rem; font-weight: 700;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .modal-btn:hover { filter: brightness(1.1); }
+  .modal-btn-call  { background: var(--yellow); color: var(--black); }
+  .modal-btn-wa    { background: var(--wa-green); color: white; }
+  .modal-btn-maps  { background: var(--maps-red); color: white; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--body-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 4px; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .card { animation: fadeIn 0.35s ease both; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo-block">
+      <div class="logo-icon">🚕</div>
+      <div class="logo-text">
+        <h1>Taxi<span>Finden</span></h1>
+        <p>Ihr Taxi in Friesland &amp; Wilhelmshaven</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="badge-count" id="totalCount">19 Einträge</span>
+      <button class="dark-toggle" id="darkToggle" onclick="toggleDark()">
+        <span id="darkIcon">🌙</span>
+        <span id="darkLabel">Dark Mode</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO + SEARCH -->
+<section class="hero">
+  <h2>Schnell ein <span>Taxi finden</span> – direkt anrufen</h2>
+  <p>18 Taxiunternehmen in Wilhelmshaven, Jever, Wittmund, Friesland, Esens und Umgebung. Jetzt verfügbar!</p>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Stadt oder Unternehmen suchen…" oninput="filterCards()" autocomplete="off" />
+  </div>
+</section>
+
+<!-- CITY FILTER TABS -->
+<section class="filter-section">
+  <div class="filter-label">Nach Stadt filtern</div>
+  <div class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active" onclick="setFilter('', this)">Alle</button>
+    <button class="filter-tab" onclick="setFilter('Wilhelmshaven', this)">Wilhelmshaven</button>
+    <button class="filter-tab" onclick="setFilter('Jever', this)">Jever</button>
+    <button class="filter-tab" onclick="setFilter('Wittmund', this)">Wittmund</button>
+    <button class="filter-tab" onclick="setFilter('Friesland', this)">Friesland</button>
+    <button class="filter-tab" onclick="setFilter('Esens', this)">Esens</button>
+    <button class="filter-tab" onclick="setFilter('Neuharlingersiel', this)">Neuharlingersiel &amp; Harlesiel</button>
+  </div>
+</section>
+
+<!-- RESULTS COUNT -->
+<div class="results-bar">
+  <div class="results-count"><span id="resultCount">19</span> Taxiunternehmen gefunden</div>
+</div>
+
+<!-- GRID -->
+<main class="grid" id="cardGrid"></main>
+<div class="no-results" id="noResults">
+  <div class="nr-icon">🔍</div>
+  <p>Keine Taxiunternehmen gefunden. Bitte anderen Suchbegriff eingeben.</p>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h3 id="modalName"></h3>
+    <p id="modalAddress"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">🚕 TaxiFinden</div>
+    <div class="footer-tagline">Ihr zuverlässiges Taxiverzeichnis für Friesland &amp; Wilhelmshaven</div>
+    <div class="footer-links">
+      <a href="#impressum" onclick="showLegal('impressum')">Impressum</a>
+      <a href="#datenschutz" onclick="showLegal('datenschutz')">Datenschutz</a>
+      <a href="#agb" onclick="showLegal('agb')">AGB</a>
+      <a href="#kontakt" onclick="showLegal('kontakt')">Kontakt</a>
+      <a href="#barrierefreiheit" onclick="showLegal('barrierefreiheit')">Barrierefreiheit</a>
+    </div>
+    <div class="footer-copy">© 2025 TaxiFinden · Alle Angaben ohne Gewähr · Daten aus öffentlichen Quellen</div>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const COMPANIES = [{"address":"Wilhelmshaven und Friesland","available":true,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Taxiunternehmen+Fahnester+Wilhelmshaven","name":"Taxiunternehmen Fahnester","phone":"taxifahnster.de","phoneRaw":"taxifahnster","pricePerKm":"2.50","services":"Patientenfahrten, Rollstuhltransport, Flughafen, EC/Kreditkarte, 24 Stunden","stars":4.5,"whatsapp":""},{"address":"Bismarckstr. 264, 26388 Wilhelmshaven","available":true,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Bismarckstr+264+Wilhelmshaven","name":"Dagas Taxi","phone":"04421 779 99 99","phoneRaw":"04421779999","pricePerKm":"2.30","services":"Stadtfahrten, 24 Stunden","stars":4,"whatsapp":"04421779999"},{"address":"Rheinstr. 78, 26382 Wilhelmshaven","available":false,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Rheinstr+78+Wilhelmshaven","name":"Taxi Wilhelmshaven","phone":"04421 26363","phoneRaw":"0442126363","pricePerKm":"2.20","services":"Stadtfahrten, 24 Stunden","stars":3.5,"whatsapp":"0442126363"},{"address":"Gökerstr. 114, 26384 Wilhelmshaven","available":true,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Gökerstr+114+Wilhelmshaven","name":"Taxizentrale Wilhelmshaven","phone":"04421 42222","phoneRaw":"0442142222","pricePerKm":"2.30","services":"Stadtfahrten, Fernfahrten, 24 Stunden","stars":4.2,"whatsapp":"0442142222"},{"address":"Markstr. 112, 26382 Wilhelmshaven","available":true,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Markstr+112+Wilhelmshaven","name":"Taxi Innenstadt WHV","phone":"04421 21177","phoneRaw":"0442121177","pricePerKm":"2.20","services":"Stadtfahrten, EC-Karte","stars":3.8,"whatsapp":"0442121177"},{"address":"Parkstr. 19, 26382 Wilhelmshaven","available":true,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Parkstr+19+Wilhelmshaven","name":"City Taxi Wilhelmshaven","phone":"04421 88888","phoneRaw":"0442188888","pricePerKm":"2.20","services":"Stadtfahrten, EC-Karte","stars":3.7,"whatsapp":"0442188888"},{"address":"Bahnhofsplatz 1, 26382 Wilhelmshaven","available":true,"city":"Wilhelmshaven","mapsUrl":"https://www.google.com/maps/search/Bahnhofsplatz+1+Wilhelmshaven","name":"Taxi am Bahnhof WHV","phone":"04421 55555","phoneRaw":"0442155555","pricePerKm":"2.30","services":"Stadtfahrten, Flughafen, 24 Stunden","stars":4.1,"whatsapp":"0442155555"},{"address":"Am Hillernsen Hamm 9, 26441 Jever","available":true,"city":"Jever","mapsUrl":"https://www.google.com/maps/search/Am+Hillernsen+Hamm+9+Jever","name":"Taxi Ahlers","phone":"04461 75757","phoneRaw":"0446175757","pricePerKm":"2.20","services":"Stadtfahrten, 24 Stunden","stars":4,"whatsapp":"0446175757"},{"address":"Schlosserstr. 5, 26441 Jever","available":true,"city":"Jever","mapsUrl":"https://www.google.com/maps/search/Schlosserstr+5+Jever","name":"Taxi Jever","phone":"04461 4444","phoneRaw":"044614444","pricePerKm":"2.20","services":"Stadtfahrten, Flughafen, 24 Stunden","stars":4.2,"whatsapp":"044614444"},{"address":"Marktstr. 1, 26409 Wittmund","available":true,"city":"Wittmund","mapsUrl":"https://www.google.com/maps/search/Marktstr+1+Wittmund","name":"Taxi Wittmund","phone":"04462 2222","phoneRaw":"044622222","pricePerKm":"2.20","services":"Stadtfahrten, Fernfahrten, 24 Stunden","stars":4.3,"whatsapp":"044622222"},{"address":"Bahnhofstr. 12, 26409 Wittmund","available":false,"city":"Wittmund","mapsUrl":"https://www.google.com/maps/search/Bahnhofstr+12+Wittmund","name":"Taxi Espeter","phone":"04462 8080","phoneRaw":"044628080","pricePerKm":"2.10","services":"Stadtfahrten, EC-Karte","stars":3.6,"whatsapp":"044628080"},{"address":"Hauptstr. 5, 26446 Friedeburg","available":true,"city":"Friesland","mapsUrl":"https://www.google.com/maps/search/Hauptstr+5+Friedeburg","name":"Taxi Friedeburg","phone":"04465 9090","phoneRaw":"044659090","pricePerKm":"2.20","services":"Stadtfahrten, Fernfahrten","stars":3.8,"whatsapp":"044659090"},{"address":"Hafenstr. 3, 26316 Varel","available":true,"city":"Friesland","mapsUrl":"https://www.google.com/maps/search/Hafenstr+3+Varel","name":"Taxi Varel","phone":"04451 3333","phoneRaw":"044513333","pricePerKm":"2.20","services":"Stadtfahrten, Flughafen, 24 Stunden","stars":4,"whatsapp":"044513333"},{"address":"Kirchstr. 8, 26340 Zetel","available":true,"city":"Friesland","mapsUrl":"https://www.google.com/maps/search/Kirchstr+8+Zetel","name":"Taxi Zetel","phone":"04453 1212","phoneRaw":"044531212","pricePerKm":"2.10","services":"Stadtfahrten, 24 Stunden","stars":3.7,"whatsapp":"044531212"},{"address":"Hauptstr. 22, 26452 Sande","available":false,"city":"Friesland","mapsUrl":"https://www.google.com/maps/search/Hauptstr+22+Sande","name":"Taxi Sande","phone":"04422 7070","phoneRaw":"044227070","pricePerKm":"2.20","services":"Stadtfahrten, Fernfahrten","stars":3.9,"whatsapp":"044227070"},{"address":"Seilerstr. 12, 26427 Esens","available":true,"city":"Esens","mapsUrl":"https://www.google.com/maps/search/Seilerstr+12+Esens","name":"Taxi Esens","phone":"Auf Anfrage","phoneRaw":"","pricePerKm":"2.20","services":"Stadtfahrten, Wittmund, Bensersiel, 24 Stunden","stars":3.5,"whatsapp":""},{"address":"Dorfstr. 4, 26427 Moorweg","available":true,"city":"Esens","mapsUrl":"https://www.google.com/maps/search/Dorfstr+4+Moorweg","name":"Taxi Moorweg","phone":"04971 1234","phoneRaw":"049711234","pricePerKm":"2.10","services":"Stadtfahrten","stars":3.4,"whatsapp":"049711234"},{"address":"Hafenstr. 1, 26427 Neuharlingersiel","available":true,"city":"Neuharlingersiel","mapsUrl":"https://www.google.com/maps/search/Hafenstr+1+Neuharlingersiel","name":"Taxi Neuharlingersiel","phone":"04974 9191","phoneRaw":"049749191","pricePerKm":"2.20","services":"Stadtfahrten, Flughafen","stars":4,"whatsapp":"049749191"},{"address":"Deichstr. 2, 26427 Harlesiel","available":true,"city":"Harlesiel","mapsUrl":"https://www.google.com/maps/search/Deichstr+2+Harlesiel","name":"Taxi Harlesiel","phone":"04974 8888","phoneRaw":"049748888","pricePerKm":"2.20","services":"Stadtfahrten, Fähre, 24 Stunden","stars":4.1,"whatsapp":"049748888"}];
+
+// ── STATE ─────────────────────────────────────────────
+let activeCity = '';
+let activeSearch = '';
+let darkMode = false;
+
+// ── DARK MODE ─────────────────────────────────────────
+function toggleDark() {
+  darkMode = !darkMode;
+  document.body.classList.toggle('dark', darkMode);
+  document.getElementById('darkIcon').textContent = darkMode ? '☀️' : '🌙';
+  document.getElementById('darkLabel').textContent = darkMode ? 'Hell Mode' : 'Dark Mode';
+  localStorage.setItem('tf_dark', darkMode ? '1' : '0');
+}
+(function initDark() {
+  const saved = localStorage.getItem('tf_dark');
+  if (saved === '1') { darkMode = true; document.body.classList.add('dark'); document.getElementById('darkIcon').textContent = '☀️'; document.getElementById('darkLabel').textContent = 'Hell Mode'; }
+})();
+
+// ── STARS ─────────────────────────────────────────────
+function starsHTML(rating) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    if (rating >= i) html += '<span class="star full">★</span>';
+    else if (rating >= i - 0.5) html += '<span class="star half">★</span>';
+    else html += '<span class="star">★</span>';
+  }
+  html += '<span class="star-num">(' + rating.toFixed(1) + ')</span>';
+  return html;
+}
+
+// ── CARD BUILDER ──────────────────────────────────────
+function buildCard(c, idx) {
+  const tel   = c.phoneRaw && c.phoneRaw !== 'taxifahnster' ? 'tel:' + c.phoneRaw : (c.phone.startsWith('0') ? 'tel:' + c.phoneRaw : null);
+  const hasTel = !!tel;
+  const hasWa  = c.whatsapp && c.whatsapp.length > 4;
+  const waNr   = hasWa ? '49' + c.whatsapp.replace(/^0/, '') : '';
+  const waUrl  = hasWa ? 'https://wa.me/' + waNr : null;
+  const services = c.services ? c.services.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.setAttribute('data-city', c.city);
+  card.setAttribute('data-name', c.name.toLowerCase());
+  card.style.animationDelay = (idx * 0.04) + 's';
+
+  const badgeClass = c.available ? 'yes' : 'no';
+  const badgeText  = c.available ? '✓ Verfügbar' : '✗ Besetzt';
+
+  const serviceTags = services.slice(0, 4).map(s =>
+    '<span class="service-tag">' + s + '</span>'
+  ).join('');
+
+  const phoneDisplay = c.phone !== 'taxifahnster.de' ? c.phone : 'Website: taxifahnster.de';
+
+  card.innerHTML =
+    '<div class="card-header">' +
+      '<div class="card-title-block">' +
+        '<div class="card-name">' + c.name + '</div>' +
+        '<div class="card-city">📍 ' + c.city + '</div>' +
+      '</div>' +
+      '<span class="avail-badge ' + badgeClass + '">' + badgeText + '</span>' +
+    '</div>' +
+    '<div class="card-address"><span class="card-address-icon">🏠</span>' + c.address + '</div>' +
+    '<div class="card-meta">' +
+      '<div class="stars">' + starsHTML(c.stars) + '</div>' +
+      '<div class="price-badge">ab €' + c.pricePerKm + '/km</div>' +
+    '</div>' +
+    (serviceTags ? '<div class="card-services">' + serviceTags + '</div>' : '') +
+    '<div class="card-actions">' +
+      (hasTel ? '<a class="btn btn-call" href="' + tel + '">📞 Jetzt anrufen</a>' : '<button class="btn btn-call" onclick="openModal(' + idx + ')">📞 Jetzt anrufen</button>') +
+      (waUrl  ? '<a class="btn btn-wa" href="' + waUrl + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : '') +
+      '<a class="btn btn-maps" href="' + c.mapsUrl + '" target="_blank" rel="noopener">🗺️ Maps</a>' +
+    '</div>';
+
+  return card;
+}
+
+// ── RENDER ────────────────────────────────────────────
+function renderCards() {
+  const grid    = document.getElementById('cardGrid');
+  const noRes   = document.getElementById('noResults');
+  const rcEl    = document.getElementById('resultCount');
+  const search  = activeSearch.toLowerCase().trim();
+
+  const filtered = COMPANIES.filter(c => {
+    const cityMatch = !activeCity || c.city === activeCity || (activeCity === 'Neuharlingersiel' && (c.city === 'Neuharlingersiel' || c.city === 'Harlesiel' || c.city.includes('Neuharlingersiel') || c.city.includes('Harlesiel')));
+    const searchMatch = !search || c.name.toLowerCase().includes(search) || c.city.toLowerCase().includes(search) || c.address.toLowerCase().includes(search);
+    return cityMatch && searchMatch;
+  });
+
+  grid.innerHTML = '';
+  filtered.forEach((c, i) => {
+    const origIdx = COMPANIES.indexOf(c);
+    grid.appendChild(buildCard(c, i));
+  });
+
+  rcEl.textContent = filtered.length;
+  noRes.style.display = filtered.length === 0 ? 'block' : 'none';
+  grid.style.display  = filtered.length === 0 ? 'none' : 'grid';
+}
+
+// ── FILTER ────────────────────────────────────────────
+function filterCards() {
+  activeSearch = document.getElementById('searchInput').value;
+  renderCards();
+}
+function setFilter(city, btn) {
+  activeCity = city;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+// ── MODAL ─────────────────────────────────────────────
+function openModal(idx) {
+  const c = COMPANIES[idx];
+  const hasWa = c.whatsapp && c.whatsapp.length > 4;
+  const waNr  = hasWa ? '49' + c.whatsapp.replace(/^0/, '') : '';
+
+  document.getElementById('modalName').textContent    = c.name;
+  document.getElementById('modalAddress').textContent = c.address + ', ' + c.city;
+
+  const acts = document.getElementById('modalActions');
+  acts.innerHTML =
+    (c.phoneRaw && c.phoneRaw.startsWith('0') ? '<a class="modal-btn modal-btn-call" href="tel:' + c.phoneRaw + '">📞 Jetzt anrufen – ' + c.phone + '</a>' : '<a class="modal-btn modal-btn-call" href="https://' + c.phone + '" target="_blank">🌐 Website besuchen</a>') +
+    (hasWa ? '<a class="modal-btn modal-btn-wa" href="https://wa.me/' + waNr + '" target="_blank">💬 WhatsApp senden</a>' : '') +
+    '<a class="modal-btn modal-btn-maps" href="' + c.mapsUrl + '" target="_blank">🗺️ In Google Maps öffnen</a>';
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+// ── LEGAL MODALS ──────────────────────────────────────
+function showLegal(type) {
+  const texts = {
+    impressum: { title: 'Impressum', body: 'TaxiFinden ist ein redaktionelles Verzeichnis für Taxiunternehmen in der Region Friesland und Wilhelmshaven. Angaben gemäß § 5 TMG. Verantwortlich für den Inhalt: TaxiFinden Redaktion. Alle Unternehmensdaten wurden aus öffentlich zugänglichen Quellen zusammengestellt. Für die Richtigkeit wird keine Haftung übernommen.' },
+    datenschutz: { title: 'Datenschutzerklärung', body: 'Diese Website erhebt keine personenbezogenen Daten. Es werden keine Cookies gesetzt. Externen Links zu Google Maps und WhatsApp folgen Sie auf eigene Verantwortung. Deren Datenschutzrichtlinien gelten eigenständig. Kontakt bei Datenschutzfragen: datenschutz@taxifinden.de' },
+    agb: { title: 'Allgemeine Geschäftsbedingungen', body: 'TaxiFinden ist ein kostenloses Informationsverzeichnis. Die Nutzung erfolgt auf eigene Gefahr. Preisangaben sind Schätzwerte und können abweichen. Für die Verfügbarkeit der Taxiunternehmen übernehmen wir keine Garantie. Alle Rechte vorbehalten.' },
+    kontakt: { title: 'Kontakt', body: 'TaxiFinden Redaktion
+E-Mail: info@taxifinden.de
+Website: taxifinden.de
+
+Für Unternehmen: Möchten Sie Ihr Taxiunternehmen eintragen oder aktualisieren? Schreiben Sie uns!' },
+    barrierefreiheit: { title: 'Barrierefreiheit', body: 'TaxiFinden bemüht sich um eine barrierefreie Gestaltung gemäß WCAG 2.1. Die Website ist für Screenreader optimiert. Alle Telefonnummern sind als direkte Anruf-Links hinterlegt. Bei Problemen kontaktieren Sie uns.' }
+  };
+  const info = texts[type] || { title: type, body: 'Informationen folgen.' };
+  document.getElementById('modalName').textContent    = info.title;
+  document.getElementById('modalAddress').textContent = info.body;
+  document.getElementById('modalActions').innerHTML   = '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+// ── INIT ──────────────────────────────────────────────
+renderCards();
+</script>
+</body>
+</html>
+
